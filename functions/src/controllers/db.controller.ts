@@ -136,6 +136,8 @@ export class DBController {
 
   private resolveDbEnv(): DbEnv {
     const dbEnv = (process.env.DB_ENV ?? 'local').toLowerCase();
+    // The existing production Function uses Neon as its development branch alias.
+    if (dbEnv === 'neon') return 'dev';
     if (
       [
         'local',

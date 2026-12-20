@@ -38,7 +38,7 @@ import {
 import { getApp, initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { MatButtonModule } from '@angular/material/button';
 
-const USERNAME_GENERATOR_FUNCTION = new InjectionToken<Functions>(
+export const USERNAME_GENERATOR_FUNCTION = new InjectionToken<Functions>(
   'USERNAME_GENERATOR_FUNCTION',
   {
     providedIn: 'root',
@@ -46,7 +46,7 @@ const USERNAME_GENERATOR_FUNCTION = new InjectionToken<Functions>(
   },
 );
 
-const USERNAME_GENERATOR_APPCHECK = new InjectionToken<AppCheck>(
+export const USERNAME_GENERATOR_APPCHECK = new InjectionToken<AppCheck>(
   'USERNAME_GENERATOR_FUNCTION',
   {
     providedIn: 'root',
@@ -141,9 +141,7 @@ export class ProjectsComponent extends TabComponent implements OnInit {
     }
   }
 
-  get nasaApiKey() {
-    return environment.nasaAPIKey;
-  }
+  readonly apodUrl = `${environment.serviceOptions.url}/apod`;
 
   // get results() {
   //   return this._result();

@@ -2,6 +2,8 @@ import { provideAuth, getAuth, connectAuthEmulator } from '@angular/fire/auth';
 import { provideAnalytics, initializeAnalytics } from '@angular/fire/analytics';
 import { provideStorage, getStorage } from '@angular/fire/storage';
 import {
+  AppCheck,
+  getToken,
   provideAppCheck,
   initializeAppCheck,
   ReCaptchaEnterpriseProvider,
@@ -27,6 +29,7 @@ import {
   isDevMode,
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
+  inject,
 } from '@angular/core';
 import {
   provideAnimations,
@@ -35,7 +38,8 @@ import {
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { environment } from '../environments/environment';
 import { routes } from 'src/app/app.routes';
-import { provideHttpClient } from '@angular/common/http';
+import { from, switchMap } from 'rxjs';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { getFunctions, provideFunctions } from '@angular/fire/functions';
 
@@ -116,7 +120,22 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withPreloading(PreloadAllModules),
     ),
-    provideHttpClient(),
+    provideHttpClient(
+      withInterceptors([
+        (request, next) => {
+          if (request.url !== `${environment.serviceOptions.url}/apod`) {
+            return next(request);
+          }
+          return from(getToken(inject(AppCheck))).pipe(
+            switchMap(({ token }) =>
+              next(
+                request.clone({ setHeaders: { 'X-Firebase-AppCheck': token } }),
+              ),
+            ),
+          );
+        },
+      ]),
+    ),
     provideServiceWorker('ngsw-worker.js', {
       enabled:
         environment.serviceOptions.useServiceWorker &&

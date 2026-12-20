@@ -1,16 +1,28 @@
 /* eslint-disable @angular-eslint/component-selector */
-import { Component, EventEmitter, Input, Output, Injectable } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  Injectable,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ProjectsComponent } from './projects.component';
+import {
+  ProjectsComponent,
+  USERNAME_GENERATOR_FUNCTION,
+  USERNAME_GENERATOR_APPCHECK,
+} from './projects.component';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { AuthService } from 'src/app/services/auth-service/auth.service';
 import { MockAuthService } from 'src/app/testing/mocks';
 import {
   AgeByNameComponent,
-  NasaComponent,
   PokemonComponent,
   UsernameGeneratorComponent,
 } from '@zwiqler94/everything-lib';
@@ -23,6 +35,7 @@ import { environment } from 'src/environments/environment';
   template: '',
 })
 class MockUsernameGeneratorComponent {
+  @Input() httpCall: unknown;
   @Input() usernameForm: unknown;
   @Output() usernameFormChange = new EventEmitter<unknown>();
   @Input() result: unknown;
@@ -38,16 +51,6 @@ class MockUsernameGeneratorComponent {
 class MockPokemonComponent {
   @Input() heightInput?: string;
   @Input() widthInput?: string;
-  @Output() completionMsgChange = new EventEmitter<string>();
-}
-
-@Component({
-  selector: 'lib-nasa',
-  standalone: true,
-  template: '',
-})
-class MockNasaComponent {
-  @Input() apiKey?: string;
   @Output() completionMsgChange = new EventEmitter<string>();
 }
 
@@ -82,6 +85,8 @@ describe('ProjectsComponent', () => {
     TestBed.configureTestingModule({
       imports: [ProjectsComponent],
       providers: [
+        { provide: USERNAME_GENERATOR_FUNCTION, useValue: {} },
+        { provide: USERNAME_GENERATOR_APPCHECK, useValue: {} },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideAnimations(),
@@ -95,7 +100,6 @@ describe('ProjectsComponent', () => {
         imports: [
           UsernameGeneratorComponent,
           PokemonComponent,
-          NasaComponent,
           AgeByNameComponent,
         ],
       },
@@ -103,7 +107,6 @@ describe('ProjectsComponent', () => {
         imports: [
           MockUsernameGeneratorComponent,
           MockPokemonComponent,
-          MockNasaComponent,
           MockAgeByNameComponent,
         ],
       },
@@ -134,10 +137,16 @@ describe('ProjectsComponent', () => {
     expect(form.value.appCheckToken).toBe('cached-token');
   });
 
-  it('emits error snack when completion message is not success', () => {
-    component.onCompletionMsgChange('Failure');
-    expect(snackBar.open).toHaveBeenCalledWith('Failure', 'X', {
-      panelClass: '.error',
+  it('shows the APOD fallback without forwarding upstream details', () => {
+    const http = TestBed.inject(HttpTestingController);
+    http
+      .expectOne(`${environment.serviceOptions.url}/apod`)
+      .flush('upstream failure', {
+        status: 502,
+        statusText: 'Bad Gateway',
+      });
+    expect(snackBar.open).toHaveBeenCalledWith('APOD unavailable', 'X', {
+      panelClass: 'error',
     });
   });
 
@@ -149,7 +158,7 @@ describe('ProjectsComponent', () => {
     expect(snackBar.open).not.toHaveBeenCalled();
   });
 
-  it('returns NASA API key from environment', () => {
-    expect(component.nasaApiKey).toBe(environment.nasaAPIKey);
+  it('uses the configured APOD backend', () => {
+    expect(component.apodUrl).toBe(`${environment.serviceOptions.url}/apod`);
   });
 });

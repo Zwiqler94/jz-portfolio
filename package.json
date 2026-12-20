@@ -55,7 +55,7 @@
     "@firebase/util": "^1.15.3",
     "@google-cloud/secret-manager": "^6.2.0",
     "@yusifaliyevpro/countries": "^5.2.3",
-    "@zwiqler94/everything-lib": "^0.19.1",
+    "@zwiqler94/everything-lib": "0.19.4",
     "cloudinary": "^2.10.1",
     "compression": "^1.8.1",
     "firebase": "^12.18.0",

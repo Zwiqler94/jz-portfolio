@@ -1,3 +1,4 @@
+import { nasaKey } from './apod';
 import { onRequest } from 'firebase-functions/v2/https';
 import { getSecrets } from './secret-config';
 import { createAppV4 } from './app';
@@ -6,7 +7,7 @@ import { initializeApp } from 'firebase-admin/app';
 const dbEnv = process.env.DB_ENV?.toLowerCase();
 const env =
   dbEnv === 'prod' || dbEnv === 'production' ? 'production' : 'development';
-const secrets = getSecrets(env);
+const secrets = [...getSecrets(env), nasaKey];
 
 export const fbAdminApp = initializeApp();
 
