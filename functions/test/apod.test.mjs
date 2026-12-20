@@ -64,11 +64,18 @@ test("empty, unsafe and failed requests return a generic retryable error", async
 });
 
 test("returns only card fields and reuses the daily result", async (t) => {
-  const res = await request(t, [{ ...entry, basic_html: "unused" }]);
+  const res = await request(t, [
+    {
+      ...entry,
+      explanation:
+        '<strong>Explanation:</strong> <a href="https://science.nasa.gov/">Lunar</a> eclipse<br />&amp; stars.',
+      basic_html: "unused",
+    },
+  ]);
   assert.equal(res.code, 200);
   assert.deepEqual(res.body, {
     title: entry.title,
-    explanation: entry.explanation,
+    explanation: "Explanation: Lunar eclipse & stars.",
     url: entry.url,
     hdurl: entry.hdurl,
     alt: entry.alt,

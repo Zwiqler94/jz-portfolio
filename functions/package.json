@@ -27,6 +27,7 @@
     "firebase-admin": "~14.3.0",
     "firebase-functions": "^7.3.2",
     "helmet": "^8.3.0",
+    "html-entities": "2.6.0",
     "jose": "^6.2.10",
     "pg": "^8.23.0",
     "swagger-ui-express": "^5.0.1"

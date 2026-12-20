@@ -1,3 +1,4 @@
+import { decode } from 'html-entities';
 import type { RequestHandler } from 'express';
 import { defineSecret } from 'firebase-functions/params';
 
@@ -11,6 +12,17 @@ function nasaUrl(value: unknown): string | undefined {
     return url.href;
   }
   return undefined;
+}
+
+// NASA supplies inline article markup. The widget displays plain text.
+function articleText(value: string): string {
+  return decode(
+    value
+      .replace(/<(?:br\b[^>]*|\/p)>/gi, ' ')
+      .replace(/<\/?[a-z][^>]*>/gi, ''),
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 async function latestApod() {
@@ -39,11 +51,12 @@ async function latestApod() {
     throw new Error('Invalid APOD response');
   }
   const entry = {
-    title: item.title,
-    explanation: typeof item.explanation === 'string' ? item.explanation : '',
+    title: articleText(item.title),
+    explanation:
+      typeof item.explanation === 'string' ? articleText(item.explanation) : '',
     url: article,
     hdurl: item.media_type === 'image' ? nasaUrl(item.hdurl) : undefined,
-    alt: typeof item.alt === 'string' ? item.alt : undefined,
+    alt: typeof item.alt === 'string' ? articleText(item.alt) : undefined,
   };
   if (JSON.stringify(entry).includes(key))
     throw new Error('Invalid APOD content');
