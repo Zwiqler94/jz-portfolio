@@ -1,4 +1,4 @@
-import { decode } from 'html-entities';
+import { Parser } from 'htmlparser2';
 import type { RequestHandler } from 'express';
 import { defineSecret } from 'firebase-functions/params';
 
@@ -16,13 +16,17 @@ function nasaUrl(value: unknown): string | undefined {
 
 // NASA supplies inline article markup. The widget displays plain text.
 function articleText(value: string): string {
-  return decode(
-    value
-      .replace(/<(?:br\b[^>]*|\/p)>/gi, ' ')
-      .replace(/<\/?[a-z][^>]*>/gi, ''),
-  )
-    .replace(/\s+/g, ' ')
-    .trim();
+  let text = '';
+  const parser = new Parser({
+    ontext(chunk) {
+      text += chunk;
+    },
+    onclosetag(name) {
+      if (name === 'p' || name === 'br') text += ' ';
+    },
+  });
+  parser.end(value);
+  return text.replace(/\s+/g, ' ').trim();
 }
 
 async function latestApod() {
