@@ -1,3 +1,9 @@
+## [5.4.7](https://github.com/Zwiqler94/jz-portfolio/compare/cf692b0d4149b8e2c322e179ca79bb9153b9c144...v5.4.7) (2026-12-21)
+
+
+### Bug Fixes
+
+* **apod:** serve NASA media through the portfolio backend ([#912](https://github.com/Zwiqler94/jz-portfolio/issues/912)) ([f8fe1ba](https://github.com/Zwiqler94/jz-portfolio/commit/f8fe1ba9fc39c7ba9ca516706fc8a532a82b15f0))
 ## [5.4.6](https://github.com/Zwiqler94/jz-portfolio/compare/002373930148068fb7549bf89bd0bc675bdc8c33...v5.4.6) (2026-09-03)
 
 
