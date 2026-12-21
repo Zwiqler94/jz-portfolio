@@ -12,7 +12,6 @@ export const environment = {
     measurementId: 'G-YSKMGT15LP',
   },
   local: false,
-  nasaAPIKey: 'vnfZmI8NbIb44DmpbbSAvlMhFz7Ipnyc1tq6xNLb',
   production: true,
   recaptchaSiteKey: '6LecuRElAAAAANlCdpdXoztAYRV48C8wEQPu-Ool',
   serviceOptions: {

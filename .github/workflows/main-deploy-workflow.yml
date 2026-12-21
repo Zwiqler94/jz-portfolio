@@ -5,11 +5,11 @@ on:
   workflow_call:
 jobs:
     deploy-dev-pr-preview:
-      if: ${{ (github.event.action == 'synchronize' || github.event.action == 'opened')  && github.base_ref == 'development' }}
+      if: ${{ github.event.action != 'closed' && github.base_ref == 'development' }}
       uses: ./.github/workflows/firebase-hosting-pull-request-development.yml
       secrets: inherit
     deploy-prod-pr-preview:
-      if: ${{ (github.event.action == 'synchronize' || github.event.action == 'opened') && github.base_ref == 'main' }}
+      if: ${{ github.event.action != 'closed' && github.base_ref == 'main' }}
       uses: ./.github/workflows/firebase-hosting-pull-request.yml
       secrets: inherit
     deploy-dev:

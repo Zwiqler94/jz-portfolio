@@ -1,9 +1,10 @@
 name: Workflow Orchestrator
 on:
-  pull_request_target:
-    branches: ["*", "development", "main"]
+  pull_request:
+    branches: ["development", "main"]
     types:
       - opened
+      - reopened
       - closed
       - synchronize
 permissions:
@@ -16,7 +17,7 @@ jobs:
     uses: ./.github/workflows/version.yml
     secrets: inherit
   deployDevPreview:
-    if: ${{ github.base_ref == 'development' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.action == 'opened' || github.event.action == 'synchronize') }}
+    if: ${{ github.base_ref == 'development' && github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed' }}
     uses: ./.github/workflows/main-deploy-workflow.yml
     secrets: inherit
   deployDevRelease:
@@ -25,6 +26,9 @@ jobs:
     uses: ./.github/workflows/main-deploy-workflow.yml
     secrets: inherit
   deployProd:
-    if: ${{ github.base_ref == 'main' }}
+    if: >-
+      github.base_ref == 'main' &&
+      ((github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event.action == 'closed' && github.event.pull_request.merged == true))
     uses: ./.github/workflows/main-deploy-workflow.yml
     secrets: inherit
