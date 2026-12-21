@@ -1,6 +1,6 @@
 [![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
-[![Workflow Orchestrator v3 Dev](https://github.com/Zwiqler94/jz-portfolio/actions/workflows/main-workflow-v3.yml/badge.svg?event=pull_request_target)](https://github.com/Zwiqler94/jz-portfolio/actions/workflows/main-workflow-v3.yml)
-[![Workflow Orchestrator v3 Prod](https://github.com/Zwiqler94/jz-portfolio/actions/workflows/main-workflow-v3.yml/badge.svg?branch=main&event=pull_request_target)](https://github.com/Zwiqler94/jz-portfolio/actions/workflows/main-workflow-v3.yml)
+[![Workflow Orchestrator Dev](https://github.com/Zwiqler94/jz-portfolio/actions/workflows/orchestrator.yml/badge.svg?event=pull_request_target)](https://github.com/Zwiqler94/jz-portfolio/actions/workflows/orchestrator.yml)
+[![Workflow Orchestrator Prod](https://github.com/Zwiqler94/jz-portfolio/actions/workflows/orchestrator.yml/badge.svg?branch=main&event=pull_request_target)](https://github.com/Zwiqler94/jz-portfolio/actions/workflows/orchestrator.yml)
 
 # JzPortfolio
 
@@ -8,7 +8,7 @@ This project was generated with [Angular CLI](https://github.com/angular/angular
 
 ## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files. test
 
 ## Code scaffolding
 
@@ -39,8 +39,8 @@ Jacob Zwickler
 next arrow by Graphik Designz from the Noun Project
 previous arrow by Mohamad Arif Prasetyo from the Noun Project
 
-## Branch Organization Using Semantic Release
+## Branch Organization For Releases
 
 1. Production -> main
 2. Development -> development / QA / branch off for maintenance branches (release branch, v5 )
-3. Next -> use to make sure that dev never goes above a certain version (major version ahead, ex. v6)
+3. Next -> use to make sure that dev never goes above a certain version (major version ahead, ex. v6) typically only for big breaking changes

@@ -68,6 +68,9 @@
                   "with": "src/environments/environment.dev-local.ts"
                 }
               ],
+              "optimization": true,
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json",
               "verbose": true
             },
             "local": {
@@ -97,7 +100,7 @@
                   "maximumError": "15mb"
                 }
               ],
-
+              "outputHashing": "none",
               "serviceWorker": false,
               "verbose": true
             }
@@ -131,7 +134,7 @@
             "index": "src/index.html",
             "namedChunks": true,
             "optimization": false,
-            "scripts": [],
+            "scripts": ["src/assets/credentials/credly-embed.js"],
             "serviceWorker": "ngsw-config.json",
             "sourceMap": true,
             "styles": ["src/styles.scss"],

@@ -1,71 +1,34 @@
-name: Verify Version Type From Commit
+name: Verify Version Type From PR Title
 on:
   workflow_call:
     outputs:
       versionType:
-        description: "the version increment type (major, minor, or patch)"
-        value: ${{ jobs.VERIFY.outputs.versionType }}
-      commitMsg:
-         description: "the last commit message"
-         value: ${{ jobs.GET-COMMIT.outputs.commitMsg }}
-permissions: read-all
-env:
-  GH_TOKEN: "${{ github.token }}"
-  prNumber: "${{ github.event.pull_request.number }}"
-  commitSHA: "${{ github.event.pull_request.base.sha }}"
-  commitURL: "${{ github.event.pull_request.base.repo.commits_url }}"
-  # eventInfo: "${{ toJson(github.event.pull_request) }}"
+        description: "the version increment type (major, minor, patch, or stop)"
+        value: ${{ jobs.verify.outputs.versionType }}
+permissions:
+  contents: read
 jobs:
-  GET-COMMIT:
-    outputs:
-      commitMsg: ${{ steps.commitResponse.outputs.commitMsg }}
-    runs-on: ubuntu-latest
-    env:
-      replaceMe: "{/sha}"
-      owner: "Zwiqler94"
-      repo: "jz-portfolio"
-    steps:
-      - run: echo "sha=$(gh api repos/${{ env.owner }}/${{env.repo}}/pulls/${{ env.prNumber }} | jq -r '.merge_commit_sha')" >> $GITHUB_ENV
-      - run: echo "commitURLWithSHA=${commitURL/$replaceMe/"/$sha"}" >> $GITHUB_ENV
-      - run: echo "$commitURLWithSHA"
-      - id: commitResponse
-        run: |
-          EOF="$(dd if=/dev/urandom bs=15 count=1 status=none | base64)"
-          echo "commitMsg<<$EOF" >> "$GITHUB_OUTPUT"
-          curl $commitURLWithSHA | jq -r '.commit.message' >> "$GITHUB_OUTPUT"
-          echo "$EOF" >> "$GITHUB_OUTPUT"
-  VERIFY:
+  verify:
     runs-on: ubuntu-latest
     outputs:
-      versionType: ${{ steps.verifyCommit.outputs.versionType }}
-    needs: GET-COMMIT
+      versionType: ${{ steps.classify.outputs.versionType }}
     env:
-      commitMsg: ${{ needs.GET-COMMIT.outputs.commitMsg }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
     steps:
-      - name: check commit
-        id: verifyCommit
+      - name: Checkout trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use pinned Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Classify PR title
+        id: classify
         run: |
-          headline="$(printf '%s' "$commitMsg" | head -n1 | tr -d '\r')"
-          major_regex='^[a-z]+([a-z0-9-]*)?(\([^)]+\))?!:.*'
-          feat_regex='^feat(\([^)]+\))?:.*'
-          patch_regex='^(fix(\([^)]+\))?|perf(\([^)]+\))?|revert(\([^)]+\))?|docs(\([^)]+\))?|style(\([^)]+\))?|chore(\([^)]+\))?|refactor(\([^)]+\))?|test(\([^)]+\))?|build(\([^)]+\))?|ci(\([^)]+\))?):.*'
-          if [[ $headline =~ ^chore\(release\):.* ]]; then
-              echo "versionType=stop" >> "$GITHUB_OUTPUT"
-              echo "already versioned"
-              exit 0
-          elif [[ $commitMsg == *"BREAKING CHANGE:"* || $headline =~ $major_regex ]]; then
-              echo "versionType=major" >> "$GITHUB_OUTPUT"
-              echo "versionType=major"
-              exit 0
-          elif [[ $headline =~ $feat_regex ]]; then
-              echo "versionType=minor" >> "$GITHUB_OUTPUT"
-              echo "versionType=minor"
-              exit 0
-          elif [[ $headline =~ $patch_regex ]]; then
-              echo "versionType=patch" >> "$GITHUB_OUTPUT"
-              echo "versionType=patch"
-              exit 0
-          else
-              echo "Can't determine version from commit!!!"
-              exit 1
-          fi
+          node scripts/release.mjs classify \
+            --title "$PR_TITLE" \
+            --output "$GITHUB_OUTPUT"

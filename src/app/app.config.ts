@@ -2,6 +2,8 @@ import { provideAuth, getAuth, connectAuthEmulator } from '@angular/fire/auth';
 import { provideAnalytics, initializeAnalytics } from '@angular/fire/analytics';
 import { provideStorage, getStorage } from '@angular/fire/storage';
 import {
+  AppCheck,
+  getToken,
   provideAppCheck,
   initializeAppCheck,
   ReCaptchaEnterpriseProvider,
@@ -27,11 +29,19 @@ import {
   isDevMode,
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
+  inject,
 } from '@angular/core';
+import {
+  provideAnimations,
+  provideNoopAnimations,
+} from '@angular/platform-browser/animations';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { environment } from '../environments/environment';
 import { routes } from 'src/app/app.routes';
-import { provideHttpClient } from '@angular/common/http';
+import { from, switchMap } from 'rxjs';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
+import { getFunctions, provideFunctions } from '@angular/fire/functions';
 
 setLogLevel(LogLevel.VERBOSE);
 
@@ -39,9 +49,7 @@ declare global {
   var FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string | undefined;
 }
 
-self.FIREBASE_APPCHECK_DEBUG_TOKEN = isDevMode()
-  ? environment.appCheckDebug
-  : false;
+self.FIREBASE_APPCHECK_DEBUG_TOKEN = environment.appCheckDebug;
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -71,15 +79,30 @@ export const appConfig: ApplicationConfig = {
     },
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
+    provideAnimations(),
     provideCloudinaryLoader('https://res.cloudinary.com/dhdioy0wn'),
     importProvidersFrom(GalleryModule, LightboxModule),
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
+    provideFirebaseApp(() =>
+      initializeApp(
+        {
+          apiKey: 'AIzaSyDz1gmfYWryGMken3i1bVfNQP2tha3vIi8',
+          authDomain: 'usernamegenerator.firebaseapp.com',
+          projectId: 'usernamegenerator',
+          storageBucket: 'usernamegenerator.firebasestorage.app',
+          messagingSenderId: '853416854561',
+          appId: '1:853416854561:web:ce4ad92e0ba115925e8f60',
+        },
+        'usernamegenerator',
+      ),
+    ),
     provideAppCheck(() =>
       initializeAppCheck(getApp(), {
         provider: new ReCaptchaEnterpriseProvider(environment.recaptchaSiteKey),
         isTokenAutoRefreshEnabled: true,
       }),
     ),
+    provideFunctions(() => getFunctions()),
     provideStorage(() => getStorage()),
     provideAnalytics(() => initializeAnalytics(getApp())),
     provideAuth(() => {
@@ -97,7 +120,22 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withPreloading(PreloadAllModules),
     ),
-    provideHttpClient(),
+    provideHttpClient(
+      withInterceptors([
+        (request, next) => {
+          if (request.url !== `${environment.serviceOptions.url}/apod`) {
+            return next(request);
+          }
+          return from(getToken(inject(AppCheck))).pipe(
+            switchMap(({ token }) =>
+              next(
+                request.clone({ setHeaders: { 'X-Firebase-AppCheck': token } }),
+              ),
+            ),
+          );
+        },
+      ]),
+    ),
     provideServiceWorker('ngsw-worker.js', {
       enabled:
         environment.serviceOptions.useServiceWorker &&
